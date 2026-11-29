@@ -1,24 +1,25 @@
 #include "Button.hpp"
 
-static constexpr uint32_t DEBOUNCE_MS = 50;
-static uint32_t lastMenuChangeMs = 0;
-static bool prevMenuDown = false;
+constexpr uint32_t DEBOUNCE_DELAY = 50;
 
-bool readButton(const uint8_t pinButton){
-    return digitalRead(pinButton);
-}
+bool readButton(Button* btn) {
+    const int reading = digitalRead(btn->pin);
+    bool pressedEvent = false;
 
-bool buttonJustPressed(const uint8_t pinButton) {
-    bool down = !readButton(pinButton);
-    unsigned long now = millis();
-    bool triggered = false;
+    if (reading != btn->lastRawStatus) {
+        btn->lastDebounceTime = millis();
+    }
 
-    if (down != prevMenuDown && (now - lastMenuChangeMs) >= DEBOUNCE_MS) {
-        lastMenuChangeMs = now;
-        prevMenuDown = down;
-        if (down) {
-            triggered = true;
+    if ((millis() - btn->lastDebounceTime) > DEBOUNCE_DELAY) {
+        if (reading != btn->currentBtnState) {
+            btn->currentBtnState = reading;
+
+            if (btn->currentBtnState == HIGH) {
+                pressedEvent = true;
+            }
         }
     }
-    return triggered;
+
+    btn->lastRawStatus = reading;
+    return pressedEvent;
 }

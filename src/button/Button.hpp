@@ -2,5 +2,11 @@
 
 #include <Arduino.h>
 
-bool readButton(uint8_t pinButton);
-bool buttonJustPressed(uint8_t pinButton);
+struct Button {
+    uint8_t pin;
+    uint8_t lastRawStatus;
+    uint8_t currentBtnState;
+    uint32_t lastDebounceTime;
+};
+
+bool readButton(Button* btn);

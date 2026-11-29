@@ -3,7 +3,7 @@
 static constexpr uint8_t maxX = 15;
 static constexpr uint8_t maxY = 31;
 
-uint32_t pause[16] = {
+uint32_t paused[16] = {
     0b00000000000000000000000000000000,
     0b00000000000000000000000000000000,
     0b00000000000000000000000000000000,
@@ -22,7 +22,7 @@ uint32_t pause[16] = {
     0b00000000000000000000000000000000
 };
 
-uint32_t loss[16] = {
+uint32_t lost[16] = {
     0b00000000000000000000000000000000,
     0b00111100011100000000000000000000,
     0b01000010000011000101001000000000,
@@ -41,7 +41,7 @@ uint32_t loss[16] = {
     0b00000000000000000000000000000000
 };
 
-uint32_t score[16] = {
+uint32_t scored[16] = {
     0b00000000000000000000000000000000,
     0b00000000000000000000000000000000,
     0b00000000000000000000000000000000,
@@ -132,13 +132,13 @@ bool rowFullContains(uint32_t board[16], const uint8_t row){
         return false;
     }
 
-    uint32_t win = 1UL << row;
+    uint32_t contains = 1UL << row;
 
-    for (uint16_t i = 0; i < 16; ++i){
-        win &= (board[i] << row);
+    for (uint16_t colNum = 0; colNum < maxX + 1; ++colNum){
+        contains &= (board[colNum] << row);
     }
 
-    return win;
+    return contains;
 }
 
 void setRow(LedControl lcs[2], uint32_t board[16], const uint8_t rowNum, bool on){
@@ -180,7 +180,7 @@ void moveRow(uint32_t board[16], const uint8_t curRow, const uint8_t destRow){
     }
 }
 
-void clearBoard(LedControl lcs[2], uint32_t board[16]) {
+void clearBuffer(LedControl lcs[2], uint32_t board[16]) {
     board[0] = 0UL;
     board[1] = 0UL;
     board[2] = 0UL;
