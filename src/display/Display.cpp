@@ -1,8 +1,5 @@
 #include "Display.hpp"
 
-static constexpr uint8_t maxX = 15;
-static constexpr uint8_t maxY = 31;
-
 uint32_t paused[16] = {
     0b00000000000000000000000000000000,
     0b00000000000000000000000000000000,
@@ -100,8 +97,8 @@ void flushBuffer(LedControl lc[2], uint32_t board[16]){
 }
 
 void setPixel(uint32_t board[16], const Coordinate* coordinate, bool on){
-    if (coordinate->x < 0 || coordinate->x > maxX || 
-        coordinate->y < 0 || coordinate->y > maxY){
+    if (coordinate->x < 0 || coordinate->x > MAX_X ||
+        coordinate->y < 0 || coordinate->y > MAX_Y){
         return;
     }
 
@@ -115,8 +112,8 @@ void setPixel(uint32_t board[16], const Coordinate* coordinate, bool on){
 }
 
 bool getPixel(uint32_t board[16], const Coordinate* coordinate){
-    if (coordinate->x < 0 || coordinate->x > maxX || 
-        coordinate->y < 0 || coordinate->y > maxY){
+    if (coordinate->x < 0 || coordinate->x > MAX_X ||
+        coordinate->y < 0 || coordinate->y > MAX_Y){
         return false;
     }
 
@@ -134,7 +131,7 @@ bool rowFullContains(uint32_t board[16], const uint8_t row){
 
     uint32_t contains = 1UL << row;
 
-    for (uint16_t colNum = 0; colNum < maxX + 1; ++colNum){
+    for (uint16_t colNum = 0; colNum < MAX_X + 1; ++colNum){
         contains &= (board[colNum] << row);
     }
 

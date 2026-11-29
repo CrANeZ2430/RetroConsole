@@ -6,14 +6,11 @@
 #include "obstacle/Obstacle.hpp"
 #include "gameState/GameState.hpp"
 
-//static constexpr uint8_t maxX = 15;
-static constexpr uint8_t MAX_Y = 31;
-
 static constexpr uint8_t jsXPin = A0;
 static constexpr uint8_t jsYPin = A1;
 static constexpr uint8_t jsBtnPin = A2;
 static constexpr uint8_t menuBtnPin = A3;
-//static constexpr uint8_t pauseButton = A4;
+//static constexpr uint8_t rotateBtnPin = A4;
 
 static constexpr uint8_t dataInPin1 = 11;
 static constexpr uint8_t csPin1 = 10;

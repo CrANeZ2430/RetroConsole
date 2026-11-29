@@ -2,6 +2,9 @@
 
 #include <stdint.h>
 
+static constexpr uint8_t MAX_X = 15;
+static constexpr uint8_t MAX_Y = 31;
+
 struct Direction{
     int8_t dx;
     int8_t dy;

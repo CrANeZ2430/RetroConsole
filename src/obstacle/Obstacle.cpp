@@ -2,9 +2,6 @@
 #include "../display/Display.hpp"
 #include "../joystick/Joystick.hpp"
 
-static constexpr uint8_t maxX = 15;
-static constexpr uint8_t maxY = 31;
-
 void drawObstacle(LedControl lcs[2], uint32_t board[16], const Obstacle* obst){
     for (size_t i = 0; i < obst->count; ++i) {
         setPixel(board, &obst->pieces[i], true);
@@ -27,7 +24,7 @@ static bool canMoveObstacleX(uint32_t board[16], const Obstacle* obst, const Dir
         const int nextX = obst->pieces[i].x + dir->dx;
         const int nextY = obst->pieces[i].y + dir->dy;
 
-        if (((nextY < 0 || nextY > maxY) && !isSpawning) || (nextX < 0 || nextX > maxX)) {
+        if (((nextY < 0 || nextY > MAX_Y) && !isSpawning) || (nextX < 0 || nextX > MAX_X)) {
         return false;
         }
 
@@ -44,7 +41,7 @@ static bool canMoveObstacleY(uint32_t board[16], const Obstacle* obst, const Dir
     for (uint8_t i = 0; i < obst->count; ++i) {
         int nextY = obst->pieces[i].y + dir->dy;
 
-        if (nextY < 0 || (nextY > maxY && !spawning)) {
+        if (nextY < 0 || (nextY > MAX_Y && !spawning)) {
             return false;
         }
 
