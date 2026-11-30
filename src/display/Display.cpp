@@ -5,17 +5,17 @@ uint32_t paused[16] = {
     0b00000000000000000000000000000000,
     0b00000000000000000000000000000000,
     0b00000000000000000000000000000000,
-    0b01111000000000000000000001111100,
-    0b00000100111001111100000001010100,
-    0b01111001000101000101000101111100,
-    0b00000001111101111100000000000000,
-    0b00111100000000000001010101111100,
-    0b01010001010101000101010101010100,
-    0b00111101111101111101111101111100,
+    0b01111000111000000000000000000000,
+    0b00000101000100000000000000000000,
+    0b01111001111100000000000000000000,
     0b00000000000000000000000000000000,
-    0b01110001011101011101101101111100,
-    0b01010001010101010101110001010100,
-    0b01111101110101110101111101111100,
+    0b00111101010100000000000000000000,
+    0b01010001010100000000000000000000,
+    0b00111101111100000000000000000000,
+    0b00000000000000000000000000000000,
+    0b01110001011100000000000000000000,
+    0b01010001010100000000000000000000,
+    0b01111101110100000000000000000000,
     0b00000000000000000000000000000000
 };
 
@@ -38,60 +38,26 @@ uint32_t lost[16] = {
     0b00000000000000000000000000000000
 };
 
-uint32_t scored[16] = {
-    0b00000000000000000000000000000000,
-    0b00000000000000000000000000000000,
-    0b00000000000000000000000000000000,
-    0b00000000000000000000000000000000,
-    0b00000000000001111100000000000000,
-    0b01111100000001010100000000000000,
-    0b01000101000101111100000000000000,
-    0b01111100000000000000000000000000,
-    0b00000001010101111100000000000000,
-    0b01000101010101010100000000000000,
-    0b01111101111101111100000000000000,
-    0b00000000000000000000000000000000,
-    0b01011101101101111100000000000000,
-    0b01010101110001010100000000000000,
-    0b01110101111101111100000000000000,
-    0b00000000000000000000000000000000
-};
+// static uint8_t reverseBuffer(uint8_t b){
+//     uint8_t rev = 0;
+//     for (uint8_t i = 0; i < 8; i++) {
+//         rev = (rev << 1) | (b & 1u);
+//         b >>= 1;
+//     }
+//     return rev;
+// }
 
-static uint8_t reverseBuffer(uint8_t b){
-    uint8_t rev = 0;
-    for (uint8_t i = 0; i < 8; i++) {
-        rev = (rev << 1) | (b & 1u);
-        b >>= 1;
-    }
-    return rev;
-}
-
-void flushBuffer(LedControl lc[2], uint32_t board[16]){
+void flushBuffer(LedControl lc[2], uint32_t board[16]) {
     for (int lcNum = 0; lcNum < 2; ++lcNum) {
         const uint8_t baseRow = lcNum * 8;
 
-        for (int rowNum = 0; rowNum < 8; rowNum++){
-            uint8_t buffer = board[baseRow + rowNum] >> 24;
-            buffer = reverseBuffer(buffer);
-            lc[lcNum].setRow(3, rowNum, buffer);
-        }
+        for (int rowNum = 0; rowNum < 8; ++rowNum) {
+            const uint32_t rowData = board[15 - (baseRow + rowNum)];
 
-        for (int rowNum = 0; rowNum < 8; rowNum++){
-            uint8_t buffer = board[baseRow + rowNum] >> 16;
-            buffer = reverseBuffer(buffer);
-            lc[lcNum].setRow(2, rowNum, buffer);
-        }
-
-        for (int rowNum = 0; rowNum < 8; rowNum++){
-            uint8_t buffer = board[baseRow + rowNum] >> 8;
-            buffer = reverseBuffer(buffer);
-            lc[lcNum].setRow(1, rowNum, buffer);
-        }
-
-        for (int rowNum = 0; rowNum < 8; rowNum++){
-            uint8_t buffer = board[baseRow + rowNum] >> 0;
-            buffer = reverseBuffer(buffer);
-            lc[lcNum].setRow(0, rowNum, buffer);
+            lc[lcNum].setRow(3, rowNum, static_cast<uint8_t>(rowData >> 0));
+            lc[lcNum].setRow(2, rowNum, static_cast<uint8_t>(rowData >> 8));
+            lc[lcNum].setRow(1, rowNum, static_cast<uint8_t>(rowData >> 16));
+            lc[lcNum].setRow(0, rowNum, static_cast<uint8_t>(rowData >> 24));
         }
     }
 }
@@ -138,13 +104,13 @@ bool rowFullContains(uint32_t board[16], const uint8_t row){
     return contains;
 }
 
-void setRow(LedControl lcs[2], uint32_t board[16], const uint8_t rowNum, bool on){
+void setRow(uint32_t board[16], const uint8_t rowNum, bool on){
     if (rowNum < 0 || rowNum > 31){
         return;
     }
 
     for (uint8_t i = 0; i < 16; ++i){
-        uint32_t row = 1UL << rowNum;
+        const uint32_t row = 1UL << rowNum;
 
         if (on){
             board[i] |= row;

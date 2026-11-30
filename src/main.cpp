@@ -1,6 +1,5 @@
 #include <Arduino.h>
 #include <LedControl.h>
-//#include "button/Button.hpp"
 #include "joystick/Joystick.hpp"
 #include "display/Display.hpp"
 #include "obstacle/Obstacle.hpp"
@@ -10,7 +9,7 @@ static constexpr uint8_t jsXPin = A0;
 static constexpr uint8_t jsYPin = A1;
 static constexpr uint8_t jsBtnPin = A2;
 static constexpr uint8_t menuBtnPin = A3;
-//static constexpr uint8_t rotateBtnPin = A4;
+static constexpr uint8_t rotateBtnPin = A4;
 
 static constexpr uint8_t dataInPin1 = 11;
 static constexpr uint8_t csPin1 = 10;
@@ -21,23 +20,21 @@ static constexpr uint8_t clkPin = 13;
 static constexpr uint8_t NUM_DEVICES = 4;
 static constexpr uint8_t LC_COUNT = 2;
 
-//static Button menuBtn = {menuBtnPin, LOW, LOW, 0};
 static LedControl lcs[LC_COUNT] = {
     LedControl(dataInPin1, clkPin, csPin1, NUM_DEVICES),
     LedControl(dataInPin2, clkPin, csPin2, NUM_DEVICES)
 };
 
 static uint32_t board[16] = {
-    1UL, 1UL, 1UL, 1UL,
-    1UL, 1UL, 1UL, 1UL,
-    1UL, 1UL, 1UL, 1UL,
-    1UL, 1UL, 1UL, 1UL
+    0UL, 0UL, 0UL, 0UL,
+    0UL, 0UL, 0UL, 0UL,
+    0UL, 0UL, 0UL, 0UL,
+    0UL, 0UL, 0UL, 0UL
 };
 
 static uint8_t delayTime = 25;
-static uint8_t rowsCleared = 0;
 static GameState gameState = Playing;
-static Obstacle curObst = { {}, 0};
+static Obstacle curObst = { {}, 0, 0, 0};
 
 void setup() {
     randomSeed(analogRead(A5));
@@ -50,6 +47,12 @@ void setup() {
         }
     }
 
+    pinMode(jsXPin, INPUT);
+    pinMode(jsYPin, INPUT);
+    pinMode(jsBtnPin, INPUT);
+    pinMode(menuBtnPin, INPUT);
+    pinMode(rotateBtnPin, INPUT);
+
     initObstacle(&curObst);
     flushBuffer(lcs, board);
 }
@@ -60,6 +63,10 @@ void loop() {
             gameState = Paused;
             flushBuffer(lcs, paused);
             return;
+        }
+
+        if (digitalRead(rotateBtnPin)) {
+            rotateObstacle(lcs, board, &curObst, true);
         }
 
         Direction dir = getDirection(jsXPin, jsYPin, jsBtnPin);
@@ -78,15 +85,14 @@ void loop() {
                 const bool winRow = rowFullContains(board, rowNum1);
 
                 if (winRow) {
-                    setRow(lcs, board, rowNum1, false);
+                    setRow(board, rowNum1, false);
                     flushBuffer(lcs, board);
                     delay(delayTime);
-                    setRow(lcs, board, rowNum1, true);
+                    setRow(board, rowNum1, true);
                     flushBuffer(lcs, board);
                     delay(delayTime);
-                    setRow(lcs, board, rowNum1, false);
+                    setRow(board, rowNum1, false);
                     flushBuffer(lcs, board);
-                    rowsCleared += 1;
 
                     for (uint8_t rowNum2 = rowNum1 + 1; rowNum2 < MAX_Y + 1; ++rowNum2) {
                         if (rowFullContains(board, rowNum2)) {
